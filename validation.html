@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudGuard AI - Recovery Validation</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f4f7f6;color:#173b32}
+.sidebar{width:240px;height:100vh;background:#052e27;color:white;position:fixed;padding:25px 15px}
+.logo{font-size:23px;font-weight:bold;margin-bottom:35px}
+.logo span{color:#e6c36a}
+.sidebar a{display:block;color:#d8e5df;text-decoration:none;padding:14px;margin-bottom:8px;border-radius:7px}
+.sidebar a:hover,.sidebar a.active{background:#0b5443;color:white}
+.main{margin-left:240px;padding:30px}
+.header{margin-bottom:25px}
+.header p{color:#71817b;margin-top:8px}
+.card{background:white;padding:23px;border-radius:12px;margin-bottom:22px;box-shadow:0 3px 10px #00000008}
+.card h2{font-size:19px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #e5e9e6;font-size:14px}
+th{background:#f1f7f4}
+.result{padding:17px;border-radius:9px;line-height:1.7;margin-top:15px}
+.success{background:#e3f8e9;color:#17652d}
+.failure{background:#ffe1e1;color:#a21c1c}
+.pending{background:#fff3cd;color:#805b00}
+.note{font-size:13px;color:#71817b;line-height:1.6;margin-top:12px}
+button{padding:12px 18px;background:#0b5443;color:white;border:0;border-radius:7px;cursor:pointer;margin-top:15px}
+button:hover{background:#073b30}
+@media(max-width:650px){
+.sidebar{position:relative;width:100%;height:auto}
+.sidebar a{display:inline-block;padding:9px;font-size:12px}
+.main{margin-left:0;padding:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<div class="logo">Cloud<span>Guard</span> AI</div>
+<a href="dashboard.html">🏠 Dashboard</a>
+<a href="monitoring.html">📊 Monitoring</a>
+<a href="prediction.html">🔍 Problem Detection</a>
+<a href="recovery.html">🛠 Recovery Management</a>
+<a href="validation.html" class="active">✅ Recovery Validation</a>
+<a href="reports.html">📄 Reports</a>
+<a href="index.html">🚪 Logout</a>
+</div>
+
+<div class="main">
+<div class="header">
+<h1>Post-Recovery Validation</h1>
+<p>Check whether the recovery action improved system performance.</p>
+</div>
+
+<div class="card">
+<h2>Latest Recovery Record</h2>
+<div id="recordInfo" class="result pending">
+No recovery record found. Please perform a recovery demonstration first.
+</div>
+</div>
+
+<div class="card">
+<h2>Before and After Comparison</h2>
+<table>
+<thead>
+<tr><th>Resource</th><th>Before</th><th>After</th><th>Change</th></tr>
+</thead>
+<tbody id="comparison">
+<tr><td colspan="4">No data available.</td></tr>
+</tbody>
+</table>
+<p class="note">A lower percentage is not always better for every metric. This demonstration checks whether the selected resource usage decreased.</p>
+</div>
+
+<div class="card">
+<h2>Validation Result</h2>
+<div id="validationResult" class="result pending">
+Complete a recovery demonstration to begin validation.
+</div>
+<button onclick="validateRecovery()">Validate Recovery</button>
+</div>
+</div>
+
+<script>
+function getIncidents(){
+    try{
+        const data=JSON.parse(localStorage.getItem("cloudguardIncidents"));
+        return Array.isArray(data)?data:[];
+    }catch{return [];}
+}
+
+let incidents=getIncidents();
+let latest=incidents.length?incidents[0]:null;
+
+function showRecord(){
+    const info=document.getElementById("recordInfo");
+    const comparison=document.getElementById("comparison");
+
+    if(!latest){
+        info.textContent="No recovery record found. Please perform a recovery demonstration first.";
+        return;
+    }
+
+    info.className="result pending";
+    info.innerHTML=
+        "<strong>Recovery action:</strong> "+latest.action+
+        "<br><strong>Date:</strong> "+latest.date+
+        "<br><strong>Status:</strong> "+latest.status;
+
+    const keys=["cpu","memory","disk","network"];
+    comparison.innerHTML=keys.map(key=>{
+        const before=Number(latest.before[key]);
+        const after=Number(latest.after[key]);
+        const change=after-before;
+        const label=change<0?Math.abs(change)+"% lower":
+            change>0?change+"% higher":"No change";
+        return `<tr>
+            <td>${key.toUpperCase()}</td>
+            <td>${before}%</td>
+            <td>${after}%</td>
+            <td>${label}</td>
+        </tr>`;
+    }).join("");
+}
+
+function validateRecovery(){
+    const result=document.getElementById("validationResult");
+
+    if(!latest){
+        result.className="result failure";
+        result.textContent="No recovery action is available to validate.";
+        return;
+    }
+
+    const resource=latest.resource;
+    let improved=false;
+
+    if(resource==="General"){
+        improved=["cpu","memory","disk","network"].some(
+            key=>Number(latest.after[key])<Number(latest.before[key])
+        );
+    }else{
+        improved=Number(latest.after[resource])<
+                 Number(latest.before[resource]);
+    }
+
+    latest.status=improved?"Validation successful":"Validation unsuccessful";
+    latest.validationDate=new Date().toLocaleString();
+
+    incidents[0]=latest;
+    localStorage.setItem("cloudguardIncidents",JSON.stringify(incidents));
+
+    if(improved){
+        result.className="result success";
+        result.innerHTML=
+            "<h3>✓ Recovery Validation Successful</h3>"+
+            "<p>The selected resource usage decreased after the demonstration.</p>"+
+            "<p><strong>Conclusion:</strong> The sample recovery action improved the selected measurement.</p>";
+    }else{
+        result.className="result failure";
+        result.innerHTML=
+            "<h3>Recovery Not Confirmed</h3>"+
+            "<p>The selected resource usage did not decrease.</p>"+
+            "<p><strong>Suggested action:</strong> Investigate the issue and try another recovery approach.</p>";
+    }
+
+    showRecord();
+}
+
+showRecord();
+</script>
+</body>
+</html>
