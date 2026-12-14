@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudGuard AI - Problem Detection</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7f6;
+    color: #173b32;
+}
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background: #052e27;
+    color: white;
+    position: fixed;
+    padding: 25px 15px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.logo span { color: #e6c36a; }
+
+.sidebar a {
+    display: block;
+    color: #d8e5df;
+    text-decoration: none;
+    padding: 14px;
+    margin-bottom: 8px;
+    border-radius: 7px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #0b5443;
+    color: white;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 30px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.header p {
+    color: #71817b;
+    margin-top: 8px;
+}
+
+.card {
+    background: white;
+    padding: 23px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000008;
+    margin-bottom: 22px;
+}
+
+.card h2 {
+    font-size: 19px;
+    margin-bottom: 18px;
+}
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.metric {
+    background: #f1f7f4;
+    padding: 18px;
+    border-radius: 9px;
+}
+
+.metric p {
+    color: #71817b;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.metric h3 {
+    font-size: 27px;
+}
+
+.result {
+    padding: 20px;
+    border-radius: 10px;
+    line-height: 1.7;
+    margin-top: 15px;
+}
+
+.healthy {
+    background: #e3f8e9;
+    color: #17652d;
+}
+
+.warning {
+    background: #fff3cd;
+    color: #805b00;
+}
+
+.critical {
+    background: #ffe1e1;
+    color: #a21c1c;
+}
+
+.error {
+    background: #eeeeee;
+    color: #333333;
+}
+
+.result h3 {
+    margin-bottom: 10px;
+}
+
+.result ul {
+    padding-left: 22px;
+    margin: 10px 0;
+}
+
+button {
+    padding: 12px 18px;
+    background: #0b5443;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    margin-top: 12px;
+}
+
+button:hover { background: #073b30; }
+
+.secondary {
+    background: #e6c36a;
+    color: #052e27;
+    margin-left: 8px;
+}
+
+.note {
+    color: #71817b;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+@media(max-width: 1000px) {
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar a {
+        display: inline-block;
+        padding: 9px;
+        font-size: 12px;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    .metrics { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">Cloud<span>Guard</span> AI</div>
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="monitoring.html">📊 Monitoring</a>
+    <a href="prediction.html" class="active">🔍 Problem Detection</a>
+    <a href="recovery.html">🛠 Recovery Management</a>
+    <a href="validation.html">✅ Recovery Validation</a>
+    <a href="reports.html">📄 Reports</a>
+    <a href="index.html">🚪 Logout</a>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <div>
+            <h1>Problem Detection</h1>
+            <p>Check system usage and identify possible problems.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Current System Values</h2>
+
+        <div class="metrics">
+            <div class="metric">
+                <p>CPU Usage</p>
+                <h3 id="cpuValue">45%</h3>
+            </div>
+
+            <div class="metric">
+                <p>Memory Usage</p>
+                <h3 id="memoryValue">55%</h3>
+            </div>
+
+            <div class="metric">
+                <p>Disk Usage</p>
+                <h3 id="diskValue">70%</h3>
+            </div>
+
+            <div class="metric">
+                <p>Network Activity</p>
+                <h3 id="networkValue">35%</h3>
+            </div>
+        </div>
+
+        <p class="note">
+            These values are shared with the Monitoring page using
+            browser storage. They are demonstration values, not live
+            cloud-server measurements.
+        </p>
+
+        <button onclick="detectProblems()">Detect Problems</button>
+        <button class="secondary" onclick="loadValues()">Refresh Values</button>
+    </div>
+
+    <div class="card">
+        <h2>Detection Results</h2>
+
+        <div id="result" class="result healthy" aria-live="polite">
+            <h3>System Ready</h3>
+            <p>Click Detect Problems to analyse the current values.</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>How Problem Detection Works</h2>
+
+        <p class="note">
+            1. The system reads CPU, memory, disk and network values.<br><br>
+            2. It compares these values with predefined thresholds.<br><br>
+            3. It identifies resources with unusually high usage.<br><br>
+            4. It displays a warning and suggests what to investigate.
+        </p>
+    </div>
+
+</div>
+
+<script>
+
+const defaultMetrics = {
+    cpu: 45,
+    memory: 55,
+    disk: 70,
+    network: 35
+};
+
+function getMetrics() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("cloudguardMetrics"));
+
+        if (!saved || typeof saved !== "object") {
+            return { ...defaultMetrics };
+        }
+
+        return { ...defaultMetrics, ...saved };
+    } catch {
+        return { ...defaultMetrics };
+    }
+}
+
+function loadValues() {
+    const values = getMetrics();
+
+    document.getElementById("cpuValue").textContent =
+        values.cpu + "%";
+
+    document.getElementById("memoryValue").textContent =
+        values.memory + "%";
+
+    document.getElementById("diskValue").textContent =
+        values.disk + "%";
+
+    document.getElementById("networkValue").textContent =
+        values.network + "%";
+
+    const result = document.getElementById("result");
+
+    result.className = "result healthy";
+    result.innerHTML = `
+        <h3>Values Updated</h3>
+        <p>Current values have been loaded. Click Detect Problems to analyse them.</p>
+    `;
+}
+
+function detectProblems() {
+
+    const values = getMetrics();
+
+    const resources = [
+        { name: "CPU", value: values.cpu, warning: 75, critical: 90 },
+        { name: "Memory", value: values.memory, warning: 75, critical: 90 },
+        { name: "Disk", value: values.disk, warning: 75, critical: 90 },
+        { name: "Network activity", value: values.network, warning: 75, critical: 90 }
+    ];
+
+    const problems = [];
+    let hasCritical = false;
+
+    resources.forEach(resource => {
+
+        if (typeof resource.value !== "number" ||
+            !Number.isFinite(resource.value) ||
+            resource.value < 0 ||
+            resource.value > 100) {
+            problems.push({
+                name: resource.name,
+                message: "Invalid monitoring value."
+            });
+            hasCritical = true;
+            return;
+        }
+
+        if (resource.value >= resource.critical) {
+
+            hasCritical = true;
+
+            problems.push({
+                name: resource.name,
+                message: resource.value + "% usage is critically high."
+            });
+
+        } else if (resource.value >= resource.warning) {
+
+            problems.push({
+                name: resource.name,
+                message: resource.value + "% usage is higher than the normal threshold."
+            });
+
+        }
+
+    });
+
+    const result = document.getElementById("result");
+
+    if (problems.length === 0) {
+
+        result.className = "result healthy";
+
+        result.innerHTML = `
+            <h3>✓ System Healthy</h3>
+            <p>No unusually high resource usage was detected in the available sample values.</p>
+            <p><strong>Suggested action:</strong> Continue monitoring your system.</p>
+        `;
+
+        return;
+    }
+
+    result.className = hasCritical ? "result critical" : "result warning";
+
+    let list = problems.map(problem =>
+        `<li><strong>${problem.name}:</strong> ${problem.message}</li>`
+    ).join("");
+
+    let suggestion = hasCritical
+        ? "Investigate the affected resource immediately. Consider increasing resources or checking the processes using them."
+        : "Keep monitoring the affected resources and investigate what is causing the increased usage.";
+
+    result.innerHTML = `
+        <h3>${hasCritical ? "Critical Problem Detected!" : "Warning: Unusual Usage Detected"}</h3>
+
+        <p>The following issues were found:</p>
+
+        <ul>${list}</ul>
+
+        <p><strong>Suggested action:</strong> ${suggestion}</p>
+
+        <p><strong>Next step:</strong> Visit Recovery Management to review the suggested recovery process.</p>
+    `;
+
+}
+
+loadValues();
+
+</script>
+
+</body>
+</html>
