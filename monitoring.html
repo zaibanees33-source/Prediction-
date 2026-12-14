@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudGuard AI - Monitoring</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7f6;
+    color: #173b32;
+}
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background: #052e27;
+    color: white;
+    position: fixed;
+    padding: 25px 15px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.logo span { color: #e6c36a; }
+
+.sidebar a {
+    display: block;
+    color: #d8e5df;
+    text-decoration: none;
+    padding: 14px;
+    margin-bottom: 8px;
+    border-radius: 7px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #0b5443;
+    color: white;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 30px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.header p {
+    color: #71817b;
+    margin-top: 8px;
+}
+
+.status {
+    padding: 10px 15px;
+    border-radius: 20px;
+    background: #dff5e5;
+    color: #17652d;
+    font-size: 14px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card, .section {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000008;
+}
+
+.card h3 {
+    font-size: 14px;
+    color: #71817b;
+    margin-bottom: 15px;
+}
+
+.card h2 {
+    font-size: 29px;
+    margin-bottom: 12px;
+}
+
+.card p {
+    color: #71817b;
+    font-size: 13px;
+}
+
+.progress {
+    height: 10px;
+    background: #e8eeeb;
+    border-radius: 10px;
+    margin: 12px 0;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    border-radius: 10px;
+    transition: width .3s;
+}
+
+.green { background: #188447; }
+.yellow { background: #e0a323; }
+.red { background: #d33434; }
+
+.section {
+    margin-bottom: 22px;
+}
+
+.section h2 {
+    margin-bottom: 18px;
+    font-size: 19px;
+}
+
+.info {
+    background: #f1f7f4;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+label {
+    display: block;
+    margin-top: 14px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input {
+    padding: 11px;
+    width: 100%;
+    max-width: 300px;
+    margin-top: 7px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+button {
+    padding: 12px 18px;
+    background: #0b5443;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    margin-top: 18px;
+}
+
+button:hover { background: #073b30; }
+
+#alertBox {
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    display: none;
+    line-height: 1.6;
+}
+
+@media(max-width: 1000px) {
+    .cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .sidebar a {
+        display: inline-block;
+        padding: 9px;
+        font-size: 12px;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    .cards { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <div class="logo">Cloud<span>Guard</span> AI</div>
+    <a href="dashboard.html">🏠 Dashboard</a>
+    <a href="monitoring.html" class="active">📊 Monitoring</a>
+    <a href="prediction.html">🔍 Problem Detection</a>
+    <a href="recovery.html">🛠 Recovery Management</a>
+    <a href="validation.html">✅ Recovery Validation</a>
+    <a href="reports.html">📄 Reports</a>
+    <a href="index.html">🚪 Logout</a>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <div>
+            <h1>System Monitoring</h1>
+            <p>Understand your system's performance.</p>
+        </div>
+        <div class="status" id="status">● System Healthy</div>
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>CPU Usage</h3>
+            <h2 id="cpuValue">45%</h2>
+            <div class="progress">
+                <div class="bar green" id="cpuBar" style="width:45%"></div>
+            </div>
+            <p>Processing power being used</p>
+        </div>
+
+        <div class="card">
+            <h3>Memory Usage</h3>
+            <h2 id="memoryValue">55%</h2>
+            <div class="progress">
+                <div class="bar green" id="memoryBar" style="width:55%"></div>
+            </div>
+            <p>Working memory being used</p>
+        </div>
+
+        <div class="card">
+            <h3>Disk Usage</h3>
+            <h2 id="diskValue">70%</h2>
+            <div class="progress">
+                <div class="bar yellow" id="diskBar" style="width:70%"></div>
+            </div>
+            <p>Storage space being used</p>
+        </div>
+
+        <div class="card">
+            <h3>Network Activity</h3>
+            <h2 id="networkValue">35%</h2>
+            <div class="progress">
+                <div class="bar green" id="networkBar" style="width:35%"></div>
+            </div>
+            <p>Sample network activity indicator</p>
+        </div>
+
+    </div>
+
+    <div class="section">
+        <h2>Understand Your System</h2>
+
+        <div class="info">
+            <strong>CPU:</strong> Shows how much processing power your system is using.
+        </div>
+
+        <div class="info">
+            <strong>Memory:</strong> Shows how much working memory is currently occupied.
+        </div>
+
+        <div class="info">
+            <strong>Disk:</strong> Shows how much storage space is being used.
+        </div>
+
+        <div class="info">
+            <strong>Network:</strong> Represents network activity in this demonstration.
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Test System Monitoring</h2>
+        <p>Enter sample values to check how your system responds.</p>
+
+        <label for="cpuInput">CPU Usage (%)</label>
+        <input type="number" id="cpuInput" min="0" max="100" value="45">
+
+        <label for="memoryInput">Memory Usage (%)</label>
+        <input type="number" id="memoryInput" min="0" max="100" value="55">
+
+        <label for="diskInput">Disk Usage (%)</label>
+        <input type="number" id="diskInput" min="0" max="100" value="70">
+
+        <label for="networkInput">Network Activity (%)</label>
+        <input type="number" id="networkInput" min="0" max="100" value="35">
+
+        <button onclick="updateMonitoring()">Update Monitoring</button>
+
+        <div id="alertBox" aria-live="polite"></div>
+    </div>
+
+</div>
+
+<script>
+const defaults = {
+    cpu: 45,
+    memory: 55,
+    disk: 70,
+    network: 35
+};
+
+function getMetrics() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("cloudguardMetrics"));
+        return saved && typeof saved === "object"
+            ? { ...defaults, ...saved }
+            : { ...defaults };
+    } catch {
+        return { ...defaults };
+    }
+}
+
+function showAlert(message, type) {
+    const box = document.getElementById("alertBox");
+    box.style.display = "block";
+    box.textContent = message;
+
+    if (type === "red") {
+        box.style.background = "#ffe1e1";
+        box.style.color = "#a21c1c";
+    } else if (type === "yellow") {
+        box.style.background = "#fff3cd";
+        box.style.color = "#805b00";
+    } else {
+        box.style.background = "#dff5e5";
+        box.style.color = "#17652d";
+    }
+}
+
+function displayMetrics(values) {
+    const fields = ["cpu", "memory", "disk", "network"];
+
+    fields.forEach(field => {
+        const value = values[field];
+
+        document.getElementById(field + "Value").textContent = value + "%";
+
+        const bar = document.getElementById(field + "Bar");
+        bar.style.width = value + "%";
+        bar.className = "bar " +
+            (value >= 90 ? "red" : value >= 75 ? "yellow" : "green");
+    });
+
+    const high = fields.filter(field => values[field] >= 75);
+    const critical = fields.some(field => values[field] >= 90);
+    const status = document.getElementById("status");
+
+    if (critical) {
+        status.textContent = "● Critical";
+        status.style.background = "#ffe1e1";
+        status.style.color = "#a21c1c";
+    } else if (high.length > 0) {
+        status.textContent = "● Warning";
+        status.style.background = "#fff3cd";
+        status.style.color = "#805b00";
+    } else {
+        status.textContent = "● System Healthy";
+        status.style.background = "#dff5e5";
+        status.style.color = "#17652d";
+    }
+}
+
+function updateMonitoring() {
+    const fields = ["cpu", "memory", "disk", "network"];
+    const values = {};
+
+    for (const field of fields) {
+        const raw = document.getElementById(field + "Input").value;
+        const value = Number(raw);
+
+        if (raw.trim() === "" || !Number.isFinite(value) ||
+            value < 0 || value > 100) {
+            showAlert("Enter all values between 0 and 100.", "red");
+            return;
+        }
+
+        values[field] = value;
+    }
+
+    localStorage.setItem("cloudguardMetrics", JSON.stringify(values));
+    displayMetrics(values);
+
+    const high = fields.filter(field => values[field] >= 75);
+
+    if (fields.some(field => values[field] >= 90)) {
+        showAlert("Critical resource usage detected. Investigate the affected resources.", "red");
+    } else if (high.length > 0) {
+        showAlert("High usage detected: " + high.join(", ") + ". Please monitor these resources.", "yellow");
+    } else {
+        showAlert("All monitored values are within the demonstration's normal range.", "green");
+    }
+}
+
+const initialMetrics = getMetrics();
+displayMetrics(initialMetrics);
+
+["cpu", "memory", "disk", "network"].forEach(field => {
+    document.getElementById(field + "Input").value = initialMetrics[field];
+});
+</script>
+
+</body>
+</html>
