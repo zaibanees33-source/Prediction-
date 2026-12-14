@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudGuard AI - Reports</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f4f7f6;color:#173b32}
+.sidebar{width:240px;height:100vh;background:#052e27;color:white;position:fixed;padding:25px 15px}
+.logo{font-size:23px;font-weight:bold;margin-bottom:35px}
+.logo span{color:#e6c36a}
+.sidebar a{display:block;color:#d8e5df;text-decoration:none;padding:14px;margin-bottom:8px;border-radius:7px}
+.sidebar a:hover,.sidebar a.active{background:#0b5443;color:white}
+.main{margin-left:240px;padding:30px}
+.header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;margin-bottom:25px}
+.header p{color:#71817b;margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:25px}
+.card{background:white;padding:22px;border-radius:12px;box-shadow:0 3px 10px #00000008}
+.card p{font-size:14px;color:#71817b;margin-bottom:12px}
+.card h2{font-size:30px}
+.section{background:white;padding:23px;border-radius:12px;margin-bottom:22px;overflow-x:auto}
+.section h2{font-size:19px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{text-align:left;padding:14px;border-bottom:1px solid #e5e9e6;font-size:13px}
+th{background:#f1f7f4}
+.badge{padding:6px 9px;border-radius:15px;font-size:11px;background:#fff3cd;color:#805b00}
+.success{background:#e3f8e9;color:#17652d}
+.failure{background:#ffe1e1;color:#a21c1c}
+button{padding:11px 16px;background:#0b5443;color:white;border:0;border-radius:7px;cursor:pointer}
+button:hover{background:#073b30}
+.delete{background:#b83232}
+.empty{text-align:center;padding:25px;color:#71817b}
+.note{color:#71817b;font-size:13px;line-height:1.6;margin-top:12px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+.sidebar{position:relative;width:100%;height:auto}
+.sidebar a{display:inline-block;padding:9px;font-size:12px}
+.main{margin-left:0;padding:18px}
+.cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<div class="logo">Cloud<span>Guard</span> AI</div>
+<a href="dashboard.html">🏠 Dashboard</a>
+<a href="monitoring.html">📊 Monitoring</a>
+<a href="prediction.html">🔍 Problem Detection</a>
+<a href="recovery.html">🛠 Recovery Management</a>
+<a href="validation.html">✅ Recovery Validation</a>
+<a href="reports.html" class="active">📄 Reports</a>
+<a href="index.html">🚪 Logout</a>
+</div>
+
+<div class="main">
+
+<div class="header">
+<div>
+<h1>Reports & Incident History</h1>
+<p>View previous problems and recovery results.</p>
+</div>
+<button onclick="loadReports()">↻ Refresh Reports</button>
+</div>
+
+<div class="cards">
+
+<div class="card">
+<p>Total Incidents</p>
+<h2 id="total">0</h2>
+</div>
+
+<div class="card">
+<p>Successful Recoveries</p>
+<h2 id="successful">0</h2>
+</div>
+
+<div class="card">
+<p>Unsuccessful Recoveries</p>
+<h2 id="unsuccessful">0</h2>
+</div>
+
+</div>
+
+<div class="section">
+<h2>Incident History</h2>
+
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Recovery Action</th>
+<th>Before CPU</th>
+<th>After CPU</th>
+<th>Validation Status</th>
+</tr>
+</thead>
+<tbody id="reportTable">
+<tr>
+<td colspan="5" class="empty">No incident records found.</td>
+</tr>
+</tbody>
+</table>
+
+<p class="note">
+Reports are created from recovery demonstrations and validation results stored in this browser.
+</p>
+</div>
+
+<div class="section">
+<h2>Manage Reports</h2>
+<p class="note">You can refresh the report list or clear the demonstration incident history.</p>
+<button class="delete" onclick="clearReports()">Clear Incident History</button>
+</div>
+
+</div>
+
+<script>
+
+function getIncidents(){
+    try{
+        const data=JSON.parse(localStorage.getItem("cloudguardIncidents"));
+        return Array.isArray(data)?data:[];
+    }catch{return [];}
+}
+
+function loadReports(){
+
+    const incidents=getIncidents();
+
+    const successful=incidents.filter(
+        item=>item.status==="Validation successful"
+    ).length;
+
+    const unsuccessful=incidents.filter(
+        item=>item.status==="Validation unsuccessful"
+    ).length;
+
+    document.getElementById("total").textContent=incidents.length;
+    document.getElementById("successful").textContent=successful;
+    document.getElementById("unsuccessful").textContent=unsuccessful;
+
+    const table=document.getElementById("reportTable");
+
+    if(incidents.length===0){
+        table.innerHTML=
+            '<tr><td colspan="5" class="empty">No incident records found. Complete a recovery demonstration to create a report.</td></tr>';
+        return;
+    }
+
+    table.innerHTML=incidents.map(item=>{
+
+        let statusClass="badge";
+
+        if(item.status==="Validation successful"){
+            statusClass="badge success";
+        }else if(item.status==="Validation unsuccessful"){
+            statusClass="badge failure";
+        }
+
+        return `
+        <tr>
+            <td>${escapeHTML(item.date || "-")}</td>
+            <td>${escapeHTML(item.action || "-")}</td>
+            <td>${Number(item.before?.cpu ?? 0)}%</td>
+            <td>${Number(item.after?.cpu ?? 0)}%</td>
+            <td><span class="${statusClass}">${escapeHTML(item.status || "Pending validation")}</span></td>
+        </tr>
+        `;
+
+    }).join("");
+
+}
+
+function escapeHTML(value){
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[character]);
+}
+
+function clearReports(){
+
+    const confirmed=confirm(
+        "Are you sure you want to clear all demonstration incident history?"
+    );
+
+    if(!confirmed) return;
+
+    localStorage.removeItem("cloudguardIncidents");
+    loadReports();
+
+    alert("Demonstration incident history cleared.");
+
+}
+
+loadReports();
+
+</script>
+</body>
+</html>
