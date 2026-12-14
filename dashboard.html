@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CloudGuard AI - Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7f6;
+    color: #173b32;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background: #052e27;
+    color: white;
+    position: fixed;
+    left: 0;
+    top: 0;
+    padding: 25px 15px;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.logo span {
+    color: #e6c36a;
+}
+
+.sidebar a {
+    display: block;
+    color: #d8e5df;
+    text-decoration: none;
+    padding: 14px;
+    margin-bottom: 8px;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #0b5443;
+    color: white;
+}
+
+/* Main content */
+
+.main {
+    margin-left: 240px;
+    padding: 30px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.topbar h1 {
+    font-size: 26px;
+}
+
+.topbar p {
+    color: #71817b;
+    margin-top: 7px;
+}
+
+.status {
+    background: #dff5e5;
+    color: #17652d;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+}
+
+/* Welcome section */
+
+.welcome {
+    background: linear-gradient(120deg, #0b5443, #052e27);
+    color: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.welcome h2 {
+    margin-bottom: 10px;
+}
+
+.welcome p {
+    color: #dce9e3;
+    line-height: 1.6;
+}
+
+/* Metric cards */
+
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #00000008;
+}
+
+.card h3 {
+    font-size: 14px;
+    color: #71817b;
+    margin-bottom: 15px;
+}
+
+.card h2 {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.card p {
+    font-size: 13px;
+    color: #71817b;
+}
+
+.green {
+    color: #188447;
+}
+
+.yellow {
+    color: #c18b16;
+}
+
+.red {
+    color: #d33434;
+}
+
+/* Content sections */
+
+.sections {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+}
+
+.section {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.section h2 {
+    font-size: 19px;
+    margin-bottom: 18px;
+}
+
+/* Progress bars */
+
+.progress {
+    height: 9px;
+    background: #e8eeeb;
+    border-radius: 10px;
+    margin-top: 10px;
+    overflow: hidden;
+}
+
+.bar {
+    height: 100%;
+    border-radius: 10px;
+}
+
+.cpu-bar {
+    width: 45%;
+    background: #188447;
+}
+
+.memory-bar {
+    width: 55%;
+    background: #188447;
+}
+
+.disk-bar {
+    width: 70%;
+    background: #d6a52e;
+}
+
+.metric-row {
+    margin-bottom: 20px;
+}
+
+.metric-row p {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+}
+
+/* Problems */
+
+.problem {
+    padding: 13px;
+    background: #fff4df;
+    border-left: 4px solid #e0a323;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.problem p {
+    font-size: 13px;
+    color: #75613a;
+    margin-top: 6px;
+}
+
+/* Quick links */
+
+.quick-links {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.quick-links a {
+    background: #f1f7f4;
+    padding: 15px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #0b5443;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.quick-links a:hover {
+    background: #dceee5;
+}
+
+/* Responsive design */
+
+@media(max-width: 1000px) {
+    .metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sections {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 650px) {
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+
+    .sidebar a {
+        display: inline-block;
+        padding: 9px;
+        font-size: 12px;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    .metrics {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .quick-links {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+    <div class="logo">Cloud<span>Guard</span> AI</div>
+
+    <a href="dashboard.html" class="active">🏠 Dashboard</a>
+
+    <a href="monitoring.html">📊 Monitoring</a>
+
+    <a href="prediction.html">🔍 Problem Detection</a>
+
+    <a href="recovery.html">🛠 Recovery Management</a>
+
+    <a href="validation.html">✅ Recovery Validation</a>
+
+    <a href="reports.html">📄 Reports</a>
+
+    <a href="index.html">🚪 Logout</a>
+
+</div>
+
+<!-- Main Dashboard -->
+
+<div class="main">
+
+    <div class="topbar">
+
+        <div>
+            <h1>Dashboard</h1>
+            <p>Welcome! Here's your system overview.</p>
+        </div>
+
+        <div class="status" id="systemStatus">
+            ● System Healthy
+        </div>
+
+    </div>
+
+    <!-- Welcome -->
+
+    <div class="welcome">
+
+        <h2>Hello, Welcome to CloudGuard AI!</h2>
+
+        <p>
+            Monitor your system, identify possible problems,
+            manage recovery and check whether your system
+            is working properly.
+        </p>
+
+    </div>
+
+    <!-- Metric Cards -->
+
+    <div class="metrics">
+
+        <div class="card">
+            <h3>CPU Usage</h3>
+            <h2 id="cpuValue">45%</h2>
+            <p>Processing usage</p>
+        </div>
+
+        <div class="card">
+            <h3>Memory Usage</h3>
+            <h2 id="memoryValue">55%</h2>
+            <p>Memory being used</p>
+        </div>
+
+        <div class="card">
+            <h3>Disk Usage</h3>
+            <h2>70%</h2>
+            <p>Storage being used</p>
+        </div>
+
+        <div class="card">
+            <h3>Network Usage</h3>
+            <h2>35%</h2>
+            <p>Network activity indicator</p>
+        </div>
+
+    </div>
+
+    <!-- Main Sections -->
+
+    <div class="sections">
+
+        <div>
+
+            <div class="section">
+
+                <h2>System Performance</h2>
+
+                <div class="metric-row">
+                    <p>
+                        <span>CPU Usage</span>
+                        <strong>45%</strong>
+                    </p>
+                    <div class="progress">
+                        <div class="bar cpu-bar"></div>
+                    </div>
+                </div>
+
+                <div class="metric-row">
+                    <p>
+                        <span>Memory Usage</span>
+                        <strong>55%</strong>
+                    </p>
+                    <div class="progress">
+                        <div class="bar memory-bar"></div>
+                    </div>
+                </div>
+
+                <div class="metric-row">
+                    <p>
+                        <span>Disk Usage</span>
+                        <strong>70%</strong>
+                    </p>
+                    <div class="progress">
+                        <div class="bar disk-bar"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="section">
+
+                <h2>Recent Problems</h2>
+
+                <div class="problem">
+                    <strong>⚠ High memory usage</strong>
+                    <p>Memory usage reached 85% in a sample monitoring record.</p>
+                </div>
+
+                <div class="problem">
+                    <strong>⚠ Unusual CPU activity</strong>
+                    <p>CPU usage increased in a sample monitoring record.</p>
+                </div>
+
+                <p style="font-size:13px;color:#71817b;">
+                    These are demonstration records, not live alerts.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Right section -->
+
+        <div>
+
+            <div class="section">
+
+                <h2>Quick Actions</h2>
+
+                <div class="quick-links">
+
+                    <a href="monitoring.html">
+                        📊 View Monitoring
+                    </a>
+
+                    <a href="prediction.html">
+                        🔍 Detect Problems
+                    </a>
+
+                    <a href="recovery.html">
+                        🛠 Manage Recovery
+                    </a>
+
+                    <a href="validation.html">
+                        ✅ Check Recovery
+                    </a>
+
+                    <a href="reports.html">
+                        📄 View Reports
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="section">
+
+                <h2>How CloudGuard Helps</h2>
+
+                <p style="line-height:1.8;font-size:14px;color:#71817b;">
+                    1. Monitors system performance.<br>
+                    2. Identifies unusual activity.<br>
+                    3. Suggests recovery actions.<br>
+                    4. Checks recovery results.<br>
+                    5. Maintains incident reports.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+// Sample monitoring values for demonstration
+
+let cpu = 45;
+let memory = 55;
+
+// Update dashboard values
+
+document.getElementById("cpuValue").innerText = cpu + "%";
+
+document.getElementById("memoryValue").innerText = memory + "%";
+
+// Determine overall system status
+
+let status = document.getElementById("systemStatus");
+
+if (cpu >= 90 || memory >= 90) {
+
+    status.innerText = "● Critical Problem";
+    status.style.background = "#ffe1e1";
+    status.style.color = "#a21c1c";
+
+} else if (cpu >= 75 || memory >= 75) {
+
+    status.innerText = "● Warning";
+    status.style.background = "#fff3cd";
+    status.style.color = "#805b00";
+
+} else {
+
+    status.innerText = "● System Healthy";
+
+}
+
+</script>
+
+</body>
+</html>
