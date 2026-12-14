@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudGuard AI - Recovery Management</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f4f7f6;color:#173b32}
+.sidebar{width:240px;height:100vh;background:#052e27;color:white;position:fixed;padding:25px 15px}
+.logo{font-size:23px;font-weight:bold;margin-bottom:35px}
+.logo span{color:#e6c36a}
+.sidebar a{display:block;color:#d8e5df;text-decoration:none;padding:14px;margin-bottom:8px;border-radius:7px}
+.sidebar a:hover,.sidebar a.active{background:#0b5443;color:white}
+.main{margin-left:240px;padding:30px}
+.header{margin-bottom:25px}
+.header p{color:#71817b;margin-top:8px}
+.card{background:white;padding:23px;border-radius:12px;margin-bottom:22px;box-shadow:0 3px 10px #00000008}
+.card h2{font-size:19px;margin-bottom:15px}
+.values{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{background:#f1f7f4;padding:16px;border-radius:8px}
+.metric p{font-size:13px;color:#71817b;margin-bottom:8px}
+.metric strong{font-size:24px}
+.note{font-size:13px;color:#71817b;line-height:1.6;margin-top:12px}
+select{padding:12px;width:100%;max-width:400px;border:1px solid #ccc;border-radius:7px;margin-top:10px}
+button{padding:12px 18px;background:#0b5443;color:white;border:0;border-radius:7px;cursor:pointer;margin-top:16px}
+button:hover{background:#073b30}
+.result{padding:16px;border-radius:8px;margin-top:15px;line-height:1.7}
+.warning{background:#fff3cd;color:#805b00}
+.healthy{background:#e3f8e9;color:#17652d}
+.error{background:#ffe1e1;color:#a21c1c}
+@media(max-width:1000px){.values{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+.sidebar{position:relative;width:100%;height:auto}
+.sidebar a{display:inline-block;padding:9px;font-size:12px}
+.main{margin-left:0;padding:18px}
+.values{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+<div class="logo">Cloud<span>Guard</span> AI</div>
+<a href="dashboard.html">🏠 Dashboard</a>
+<a href="monitoring.html">📊 Monitoring</a>
+<a href="prediction.html">🔍 Problem Detection</a>
+<a href="recovery.html" class="active">🛠 Recovery Management</a>
+<a href="validation.html">✅ Recovery Validation</a>
+<a href="reports.html">📄 Reports</a>
+<a href="index.html">🚪 Logout</a>
+</div>
+
+<div class="main">
+<div class="header">
+<h1>Recovery Management</h1>
+<p>Review suggested actions and demonstrate system recovery.</p>
+</div>
+
+<div class="card">
+<h2>Current System Values</h2>
+<div class="values">
+<div class="metric"><p>CPU Usage</p><strong id="cpu">45%</strong></div>
+<div class="metric"><p>Memory Usage</p><strong id="memory">55%</strong></div>
+<div class="metric"><p>Disk Usage</p><strong id="disk">70%</strong></div>
+<div class="metric"><p>Network Activity</p><strong id="network">35%</strong></div>
+</div>
+<p class="note">Values are read from the Monitoring page's browser storage.</p>
+</div>
+
+<div class="card">
+<h2>Recovery Recommendation</h2>
+<p id="problemText">Checking current system values...</p>
+<div id="recommendation" class="result warning"></div>
+
+<label for="action">Choose a recovery demonstration:</label><br>
+<select id="action">
+<option value="investigate">Investigate resource usage</option>
+<option value="cpu">Simulate CPU load reduction</option>
+<option value="memory">Simulate memory usage reduction</option>
+<option value="disk">Simulate disk space recovery</option>
+<option value="network">Simulate network load reduction</option>
+</select>
+
+<br>
+<button onclick="runRecovery()">Simulate Recovery</button>
+<div id="message" aria-live="polite"></div>
+</div>
+
+<div class="card">
+<h2>Next Step</h2>
+<p class="note">After demonstrating a recovery action, visit Recovery Validation to compare the before-and-after values and check the result.</p>
+</div>
+</div>
+
+<script>
+const defaults={cpu:45,memory:55,disk:70,network:35};
+
+function readMetrics(){
+    try{
+        const saved=JSON.parse(localStorage.getItem("cloudguardMetrics"));
+        return saved && typeof saved==="object"
+            ? {...defaults,...saved} : {...defaults};
+    }catch{return {...defaults};}
+}
+
+function readIncidents(){
+    try{
+        const data=JSON.parse(localStorage.getItem("cloudguardIncidents"));
+        return Array.isArray(data)?data:[];
+    }catch{return [];}
+}
+
+let current=readMetrics();
+
+function displayValues(){
+    ["cpu","memory","disk","network"].forEach(key=>{
+        document.getElementById(key).textContent=current[key]+"%";
+    });
+
+    const high=Object.keys(current).filter(key=>current[key]>=75);
+    document.getElementById("problemText").textContent=
+        high.length ? "High usage found in: "+high.join(", ")
+        : "No high resource usage is currently detected.";
+    
+    document.getElementById("recommendation").textContent=
+        high.length
+        ? "Suggested action: investigate the affected resource and select an appropriate recovery demonstration below."
+        : "Your sample system values are within the normal range. You can still test a recovery demonstration.";
+}
+
+function runRecovery(){
+    const action=document.getElementById("action").value;
+    const before={...current};
+    const after={...current};
+
+    if(action==="cpu") after.cpu=Math.max(10,after.cpu-25);
+    if(action==="memory") after.memory=Math.max(10,after.memory-25);
+    if(action==="disk") after.disk=Math.max(10,after.disk-25);
+    if(action==="network") after.network=Math.max(10,after.network-25);
+
+    const names={
+        investigate:"Resource investigation demonstration",
+        cpu:"Simulated CPU load reduction",
+        memory:"Simulated memory usage reduction",
+        disk:"Simulated disk space recovery",
+        network:"Simulated network load reduction"
+    };
+
+    const incidents=readIncidents();
+
+    const incident={
+        id:Date.now(),
+        date:new Date().toLocaleString(),
+        action:names[action],
+        resource:action==="investigate"?"General":action,
+        before:before,
+        after:after,
+        status:"Pending validation"
+    };
+
+    incidents.unshift(incident);
+    localStorage.setItem("cloudguardIncidents",JSON.stringify(incidents));
+    localStorage.setItem("cloudguardMetrics",JSON.stringify(after));
+
+    current=after;
+    displayValues();
+
+    const message=document.getElementById("message");
+    message.className="result healthy";
+    message.textContent=
+        "Recovery demonstration completed. The example values have been updated. Please visit Recovery Validation to check the result.";
+}
+
+displayValues();
+</script>
+</body>
+</html>
